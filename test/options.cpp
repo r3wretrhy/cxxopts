@@ -132,6 +132,22 @@ TEST_CASE("Long options do not create an empty alias", "[options][alias]")
   CHECK_THROWS_AS(result[""], cxxopts::exceptions::requested_option_not_present);
 }
 
+TEST_CASE("Short-only add_option does not register an empty long name", "[options][alias]")
+{
+  cxxopts::Options options("tester");
+  options.add_option("", "a", "", "Option a", cxxopts::value<bool>(), "");
+  options.add_option("", "b", "", "Option b", cxxopts::value<int>()->default_value("5"), "");
+
+  Argv argv({"tester", "-a", "-b", "9"});
+  const auto result = options.parse(argv.argc(), argv.argv());
+  CHECK(result["a"].as<bool>());
+  CHECK(result["b"].as<int>() == 9);
+  CHECK(result.count("") == 0);
+  CHECK_FALSE(result.contains(""));
+  CHECK_THROWS_AS(result[""], cxxopts::exceptions::requested_option_not_present);
+  CHECK(options.help().find("--") == std::string::npos);
+}
+
 TEST_CASE("Basic options", "[options]")
 {
 
