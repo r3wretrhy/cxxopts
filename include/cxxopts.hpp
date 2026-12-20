@@ -1815,7 +1815,7 @@ class ParseResult
     public:
     using iterator_category = std::forward_iterator_tag;
     using value_type = KeyValue;
-    using difference_type = void;
+    using difference_type = std::ptrdiff_t;
     using pointer = const KeyValue*;
     using reference = const KeyValue&;
 
@@ -1877,12 +1877,12 @@ CXXOPTS_DIAGNOSTIC_POP
       return !(*this == other);
     }
 
-    const KeyValue& operator*()
+    const KeyValue& operator*() const
     {
       return *m_iter;
     }
 
-    const KeyValue* operator->()
+    const KeyValue* operator->() const
     {
       return m_iter.operator->();
     }
