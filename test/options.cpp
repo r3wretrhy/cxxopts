@@ -2264,3 +2264,40 @@ TEST_CASE("wrap_text", "[wrap_text]")
     }
   }
 }
+
+TEST_CASE("Help omits empty groups and trailing blank lines", "[help]")
+{
+  cxxopts::Options options("test_help", "Test help groups");
+
+  options.add_options("General")
+    ("a,alpha", "Alpha option");
+
+  options.add_options("Positional")
+    ("input", "Input file", cxxopts::value<std::string>());
+
+  options.parse_positional({"input"});
+
+  SECTION("Hidden positional group header is omitted and no trailing blank line is added")
+  {
+    auto help = options.help();
+    CHECK(help.find("Positional options:") == std::string::npos);
+    CHECK(help.find("General options:") != std::string::npos);
+    CHECK(help.size() >= 2);
+    CHECK_FALSE(help.substr(help.size() - 2) == "\n\n");
+  }
+
+  SECTION("Explicit group list with trailing unknown or empty group adds no trailing blank line")
+  {
+    auto help_with_unknown = options.help({"General", "NonExistent"});
+    auto help_general_only = options.help({"General"});
+    CHECK(help_with_unknown == help_general_only);
+  }
+
+  SECTION("Showing positional options restores the group header")
+  {
+    options.show_positional_help();
+    auto help = options.help();
+    CHECK(help.find("Positional options:") != std::string::npos);
+    CHECK(help.find("--input") != std::string::npos);
+  }
+}
