@@ -1342,6 +1342,7 @@ class abstract_value : public Value
     m_default_value = rhs.m_default_value;
     m_implicit_value = rhs.m_implicit_value;
     m_parse_list_delimiter = rhs.m_parse_list_delimiter;
+    m_implicit_arg_policy = rhs.m_implicit_arg_policy;
   }
 
   void
