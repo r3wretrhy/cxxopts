@@ -2264,3 +2264,21 @@ TEST_CASE("wrap_text", "[wrap_text]")
     }
   }
 }
+
+TEST_CASE("OptionDetails copy constructor preserves names and hash", "[options][identity]")
+{
+  cxxopts::OptionDetails original(
+    "f",
+    {"file", "source"},
+    "Input file",
+    cxxopts::value<std::string>()
+  );
+  cxxopts::OptionDetails copy(original);
+
+  CHECK(copy.short_name() == original.short_name());
+  CHECK(copy.long_names() == original.long_names());
+  CHECK(copy.first_long_name() == original.first_long_name());
+  CHECK(copy.essential_name() == original.essential_name());
+  CHECK(copy.hash() == original.hash());
+  CHECK(copy.description() == original.description());
+}

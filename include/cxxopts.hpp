@@ -1563,9 +1563,12 @@ class OptionDetails
   }
 
   OptionDetails(const OptionDetails& rhs)
-  : m_desc(rhs.m_desc)
+  : m_short(rhs.m_short)
+  , m_long(rhs.m_long)
+  , m_desc(rhs.m_desc)
   , m_value(rhs.m_value->clone())
   , m_count(rhs.m_count)
+  , m_hash(rhs.m_hash)
   {
   }
 
