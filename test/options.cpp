@@ -869,6 +869,29 @@ TEST_CASE("Implicit value with disabled_args", "[no_value]")
     CHECK(result["string"].as<std::string>() == "value");
     CHECK(result["string2"].as<std::string>() == "new_value");
   }
+
+  SECTION("Cloned value preserves disabled_args policy"){
+    auto orig_bool = cxxopts::value<bool>()->implicit_value("true", cxxopts::ImplicitArgPolicy::Disabled);
+    auto cloned_bool = orig_bool->clone();
+    CHECK(cloned_bool->has_disabled_args());
+
+    auto orig_str = cxxopts::value<std::string>()->implicit_value("value", cxxopts::ImplicitArgPolicy::Disabled);
+    auto cloned_str = orig_str->clone();
+    CHECK(cloned_str->has_disabled_args());
+
+    cxxopts::Options cloned_options(prog_name, "Cloned disabled args");
+    cloned_options.add_options()
+      ("b,bool", "cloned bool", cloned_bool)
+      ("s,string", "cloned string", cloned_str);
+
+    Argv argv_bool{prog_name, "--bool=false"};
+    CHECK_THROWS_AS(cloned_options.parse(argv_bool.argc(), argv_bool.argv()),
+      cxxopts::exceptions::specified_disabled_args);
+
+    Argv argv_str{prog_name, "-s=override"};
+    CHECK_THROWS_AS(cloned_options.parse(argv_str.argc(), argv_str.argv()),
+      cxxopts::exceptions::specified_disabled_args);
+  }
 }
 
 TEST_CASE("Rejected option definitions leave aliases available", "[options]")
