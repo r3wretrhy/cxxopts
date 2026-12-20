@@ -1793,6 +1793,32 @@ TEST_CASE("Iterator no args", "[iterator]") {
   CHECK(iter == result.end());
 }
 
+TEST_CASE("Iterator standard library compatibility", "[iterator]") {
+  cxxopts::Options options("tester", " - test iterator traits and algorithms");
+
+  options.add_options()
+    ("a,alpha", "alpha option", cxxopts::value<std::string>())
+    ("b,beta", "beta option", cxxopts::value<int>()->default_value("7"))
+    ;
+
+  Argv argv({
+    "tester",
+    "--alpha",
+    "hello",
+  });
+
+  auto result = options.parse(argv.argc(), argv.argv());
+
+  CHECK(std::distance(result.begin(), result.end()) == 2);
+  CHECK(std::count_if(result.begin(), result.end(),
+    [](const cxxopts::KeyValue& kv) { return kv.key() == "beta"; }) == 1);
+
+  const auto iter = result.begin();
+  REQUIRE(iter != result.end());
+  CHECK((*iter).key() == "alpha");
+  CHECK(iter->value() == "hello");
+}
+
 
 TEST_CASE("No Options help", "[options]")
 {
