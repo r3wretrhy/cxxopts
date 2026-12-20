@@ -3046,11 +3046,6 @@ Options::help_one_group(const std::string& g) const
 
   std::size_t longest = 0;
 
-  if (!g.empty())
-  {
-    result += toLocalString(" " + g + " options:\n");
-  }
-
   for (const auto& o : group->second.options)
   {
     if (o.l.size() &&
@@ -3064,6 +3059,17 @@ Options::help_one_group(const std::string& g) const
     longest = (std::max)(longest, stringLength(s));
     format.push_back(std::make_pair(s, String()));
   }
+
+  if (format.empty())
+  {
+    return result;
+  }
+
+  if (!g.empty())
+  {
+    result += toLocalString(" " + g + " options:\n");
+  }
+
   longest = (std::min)(longest, OPTION_LONGEST);
 
   //widest allowed description -- min 10 chars for helptext/line
@@ -3115,6 +3121,7 @@ Options::generate_group_help
   const std::vector<std::string>& print_groups
 ) const
 {
+  bool has_group = false;
   for (std::size_t i = 0; i != print_groups.size(); ++i)
   {
     const String& group_help_text = help_one_group(print_groups[i]);
@@ -3122,11 +3129,12 @@ Options::generate_group_help
     {
       continue;
     }
-    result += group_help_text;
-    if (i < print_groups.size() - 1)
+    if (has_group)
     {
       result += '\n';
     }
+    result += group_help_text;
+    has_group = true;
   }
 }
 
