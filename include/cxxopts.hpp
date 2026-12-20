@@ -2211,7 +2211,10 @@ class Options
   )
   {
     OptionNames long_names;
-    long_names.emplace_back(single_long_name);
+    if (!single_long_name.empty())
+    {
+      long_names.emplace_back(single_long_name);
+    }
     add_option(group, short_name, long_names, desc, value, arg_help);
   }
 
